@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy 75th Birthday, Aunt Nancy!</title>
+
+<!-- Fonts: elegant serif + friendly script, with safe fallbacks -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  /* ---------- palette & base ---------- */
+  :root {
+    --cream:   #fdf6ec;
+    --peach:   #fbe3d0;
+    --coral:   #e07a5f;
+    --terra:   #a84e33;
+    --gold:    #c9a227;
+    --sage:    #8a9b8a;
+    --ink:     #4a3728;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    background: linear-gradient(160deg, #fdf1e3 0%, #fbe0d0 45%, #f6d4c8 100%) fixed;
+  }
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: 'Lora', Georgia, serif;
+    color: var(--ink);
+  }
+
+  /* ---------- floating balloons ---------- */
+  .balloon {
+    position: fixed;
+    bottom: -140px;
+    width: 54px;
+    height: 66px;
+    border-radius: 50% 50% 48% 48%;
+    opacity: .85;
+    z-index: 0;
+    animation: float-up linear infinite;
+  }
+  .balloon::before {
+    content: '';
+    position: absolute;
+    bottom: -7px; left: 50%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-bottom: 9px solid rgba(0,0,0,.12);
+  }
+  .balloon::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%;
+    width: 1px; height: 70px;
+    background: rgba(74,55,40,.35);
+  }
+  @keyframes float-up {
+    from { transform: translateY(0)      rotate(-3deg); }
+    50%  { transform: translateY(-55vh)  rotate(3deg);  }
+    to   { transform: translateY(-115vh) rotate(-3deg); }
+  }
+
+  /* ---------- twinkling sparkles ---------- */
+  .sparkle {
+    position: fixed;
+    z-index: 0;
+    color: var(--gold);
+    font-size: 18px;
+    animation: twinkle 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .15; transform: scale(.7);  }
+    50%      { opacity: .9;  transform: scale(1.15);}
+  }
+
+  /* ---------- envelope and letter (scroll-driven) ---------- */
+  /* tall track gives us scroll distance; the stage stays pinned while we scroll it */
+  .scroll-track { position: relative; }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* every envelope piece is positioned by JS; layering:
+     back (1) < letter (2) < front pocket (3) < closed flap (5) */
+  .env-back, .env-flap, .env-front, .letter {
+    position: absolute;
+    top: 0; left: 0;
+    will-change: transform;
+  }
+
+  .env-back {
+    z-index: 1;
+    background: linear-gradient(180deg, #e3c99d, #ecd7b2);
+    border: 1px solid rgba(201,162,39,.4);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(74,55,40,.22);
+  }
+
+  .env-flap {
+    z-index: 5;
+    transform-origin: top center;
+    filter: drop-shadow(0 3px 3px rgba(74,55,40,.18));
+  }
+  .env-flap-shape {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #f2e1c3, #e9d4b0);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 12px 12px 0 0;
+  }
+  .seal {
+    position: absolute;
+    left: 50%; bottom: 6%;
+    transform: translateX(-50%);
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e88a70, var(--terra));
+    color: #fff3e6;
+    font-size: 18px;
+    box-shadow: 0 2px 4px rgba(74,55,40,.3);
+  }
+
+  .env-front {
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 -2px 3px rgba(74,55,40,.15));
+  }
+  /* pocket: full rectangle with a V cut out of its top edge */
+  .env-front-sides, .env-front-bottom {
+    position: absolute; inset: 0;
+    border-radius: 0 0 12px 12px;
+  }
+  .env-front-sides {
+    background: #f3e2c4;
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  }
+  .env-front-bottom {
+    background: #f0dcba;
+    clip-path: polygon(0 100%, 50% 62%, 100% 100%);
+  }
+  .env-label {
+    position: absolute;
+    left: 50%; top: 80%;
+    transform: translate(-50%, -50%);
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    color: var(--terra);
+    white-space: nowrap;
+  }
+
+  .letter { z-index: 2; }
+
+  .card {
+    padding: clamp(1.8rem, 5vw, 2.8rem);
+    text-align: center;
+    background: var(--cream);
+    border: 1px solid rgba(201,162,39,.35);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(74,55,40,.18);
+  }
+
+  .scroll-cue {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 4vh;
+    text-align: center;
+    font-size: .85rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--terra);
+    z-index: 6;
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 6px; }
+  }
+
+  /* reduced motion: no envelope, just the card */
+  body.static .stage { position: relative; height: auto; overflow: visible; padding: 32px 16px; }
+  body.static .env-back, body.static .env-flap,
+  body.static .env-front, body.static .scroll-cue { display: none; }
+  body.static .letter { position: relative; max-width: 560px; margin: 0 auto; }
+
+  /* ---------- card content ---------- */
+  .eyebrow {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: .72rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 6vw, 2.9rem);
+    line-height: 1.15;
+  }
+  .name {
+    display: block;
+    font-family: 'Great Vibes', cursive;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 9vw, 4.2rem);
+    color: var(--terra);
+    margin-top: .3rem;
+  }
+
+  .badge {
+    width: 118px;
+    height: 118px;
+    margin: 1.3rem auto;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 3px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff9ec, #f7e8c9);
+    box-shadow: 0 6px 18px rgba(201,162,39,.3);
+  }
+  .badge .num {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .badge .caption {
+    font-size: .58rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: .75;
+  }
+
+  .message {
+    font-size: clamp(1rem, 2.6vw, 1.12rem);
+    line-height: 1.75;
+    font-style: italic;
+    max-width: 42ch;
+    margin: 0 auto 1.6rem;
+  }
+  .message .greeting {
+    display: block;
+    font-style: normal;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.15em;
+    margin-bottom: .6rem;
+  }
+
+  .sign {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(1.5rem, 4.5vw, 2rem);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .rule {
+    width: 120px;
+    height: 1px;
+    margin: 1.4rem auto;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .hint {
+    margin-top: 1.6rem;
+    font-size: .78rem;
+    letter-spacing: .06em;
+    color: var(--ink);
+    opacity: .55;
+  }
+
+  /* ---------- confetti ---------- */
+  .confetti {
+    position: fixed;
+    width: 9px;
+    height: 13px;
+    border-radius: 2px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .balloon, .sparkle, .scroll-cue { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- floating balloons -->
+  <div class="balloon" style="left: 8%;  background: var(--coral); animation-duration: 14s; animation-delay: 0s;"></div>
+  <div class="balloon" style="left: 24%; background: var(--gold);  animation-duration: 18s; animation-delay: 4s;"></div>
+  <div class="balloon" style="left: 55%; background: var(--sage);  animation-duration: 16s; animation-delay: 2s;"></div>
+  <div class="balloon" style="left: 74%; background: var(--coral); animation-duration: 20s; animation-delay: 7s;"></div>
+  <div class="balloon" style="left: 90%; background: var(--gold);  animation-duration: 15s; animation-delay: 5s;"></div>
+
+  <!-- envelope with letter inside -->
+  <div class="scroll-track">
+    <div class="stage">
+      <div class="env-back" aria-hidden="true"></div>
+      <div class="letter">
+        <main class="card">
+          <!-- ✏️ EDIT THE MESSAGE BELOW (signature is just above the hint) -->
+          <p class="eyebrow">Celebrating seventy-five wonderful years</p>
+          <h1>Happy Birthday,<span class="name">Aunt Nancy</span></h1>
+          <div class="badge" aria-label="75 years of love">
+            <div class="num">75</div>
+            <div class="caption">years of love</div>
+          </div>
+          <p class="message">
+            <span class="greeting">Dear Aunt Nancy,</span>
+            Seventy-five years! You have truly kept Lobby's gift alive, 
+            gathering us every Thanksgiving in Woodstock, and leaving the door to 
+            your apartment on E. 79th street open; filled with warmth and light.
+          </p>
+          <p class="message" style="margin-bottom: 1.2rem;">
+            You dedicated your working life to caring for and guiding children, and
+            that love lives on in your grandchildren and in all of us. Thank you
+            for the wise advice, the traditions, and for being the thread that
+            keeps our family close. We hope to visit you again soon. we
+            love you.
+          </p>
+          <div class="rule"></div>
+          <p class="sign">Love,<br>Sasha, Sydney, Miyako, and Ren</p>
+          <p class="hint">psst &mdash; tap anywhere for confetti &#127881;</p>
+        </main>
+      </div>
+      <div class="env-front" aria-hidden="true">
+        <div class="env-front-sides"></div>
+        <div class="env-front-bottom"></div>
+        <div class="env-label">Aunt Nancy</div>
+      </div>
+      <div class="env-flap" aria-hidden="true">
+        <div class="env-flap-shape"></div>
+        <div class="seal">&#10084;</div>
+      </div>
+      <p class="scroll-cue" aria-hidden="true">scroll to open &darr;</p>
+    </div>
+  </div>
+
+<script>
+  // ----- scroll-linked envelope and card animation -----
+  // Phases (in scroll pixels): flap opens -> letter rises out -> envelope drops
+  // off the bottom of the screen -> (if the card is taller than the screen)
+  // the card scrolls so the rest can be read.
+  const $ = s => document.querySelector(s);
+  const track = $('.scroll-track'), stage = $('.stage');
+  const back = $('.env-back'), flap = $('.env-flap'), front = $('.env-front');
+  const letter = $('.letter'), seal = $('.seal'), cue = $('.scroll-cue');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeIn = t => t * t * t;
+
+  let G = null;   // geometry + scroll timeline, rebuilt on resize
+
+  function layout() {
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const W = Math.min(560, vw * 0.92);
+    const H = Math.round(W * 0.6);
+    const envLeft = (vw - W) / 2;
+    const envTop = Math.round((vh - H) / 2 + vh * 0.04);
+
+    stage.style.height = vh + 'px';
+    for (const el of [back, flap, front]) {
+      el.style.left = envLeft + 'px';
+      el.style.top = envTop + 'px';
+      el.style.width = W + 'px';
+    }
+    back.style.height = front.style.height = H + 'px';
+    flap.style.height = Math.round(H * 0.6) + 'px';
+
+    letter.style.left = (envLeft + W * 0.05) + 'px';
+    letter.style.width = (W * 0.9) + 'px';
+    const cardH = letter.offsetHeight;
+
+    const margin = Math.max(20, vh * 0.04);
+    const startY = envTop + H * 0.08;                          // tucked inside
+    const riseY  = Math.max(margin, envTop + H * 0.65 - cardH); // pulled up, bottom still in pocket
+    const finalY = Math.max(margin, (vh - cardH) / 2);          // resting spot once envelope is gone
+    const endY   = Math.min(finalY, vh - margin - cardH);       // scrolled to read a tall card
+
+    const open = vh * 0.5, hold = vh * 0.1, rise = vh * 0.9, drop = vh * 0.8;
+    const read = Math.max(0, finalY - endY);
+    const t1 = open + hold, t2 = t1 + rise, t3 = t2 + drop;
+    const total = t3 + read + vh * 0.15;
+
+    G = { vh, H, envTop, cardH, startY, riseY, finalY, endY,
+          open, rise, drop, read, t1, t2, t3,
+          dropDist: vh - envTop + H * 0.6 + 40 };   // far enough that the open flap clears too
+    track.style.height = (vh + total) + 'px';
+    update();
+  }
+
+  function update() {
+    if (!G) return;
+    const s = window.scrollY;
+    const pOpen = easeInOut(clamp01(s / G.open));
+    const pRise = easeInOut(clamp01((s - G.t1) / G.rise));
+    const pDrop = clamp01((s - G.t2) / G.drop);
+    const pRead = G.read ? clamp01((s - G.t3) / G.read) : 0;
+
+    // envelope: open the flap, then slide everything down off screen
+    const angle = pOpen * 180;
+    const envY = easeIn(pDrop) * G.dropDist;
+    back.style.transform = front.style.transform = `translateY(${envY}px)`;
+    flap.style.transform = `translateY(${envY}px) perspective(900px) rotateX(${angle}deg)`;
+    flap.style.zIndex = angle > 90 ? 1 : 5;   // once flipped up, it sits behind the letter
+    seal.style.opacity = 1 - clamp01(pOpen * 2.5);
+    cue.style.opacity = 1 - clamp01(s / (G.open * 0.4));
+
+    // letter: rise out of the pocket, settle as the envelope leaves, then scroll if tall
+    let y = lerp(G.startY, G.riseY, pRise);
+    y = lerp(y, G.finalY, easeInOut(pDrop));
+    y = lerp(y, G.endY, pRead);
+    letter.style.transform = `translateY(${y}px)`;
+
+    // hide any part of the letter below the envelope's bottom edge
+    const envBottom = G.envTop + envY + G.H - 3;
+    const clipB = Math.max(0, y + G.cardH - envBottom);
+    letter.style.clipPath = clipB >= G.cardH ? 'inset(0 0 100% 0)'
+                          : clipB > 0        ? `inset(-80px -80px ${clipB}px -80px)`
+                          : 'none';
+  }
+
+  if (reduceMotion) {
+    document.body.classList.add('static');
+  } else {
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', layout);
+    window.addEventListener('load', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    layout();
+  }
+
+  // ----- twinkling sparkles -----
+  const SPARKLE_COUNT = 10;
+  const cardW = Math.min(560, innerWidth * 0.92) * 0.9;
+  const cardRect = { left: (innerWidth - cardW) / 2, right: (innerWidth + cardW) / 2 };
+  const spots = [];
+  let placed = 0, guard = 0;
+  while (placed < SPARKLE_COUNT && guard < 200) {
+    guard++;
+    const x = Math.random() * 96;
+    const y = Math.random() * 92;
+    const px = x / 100 * innerWidth, py = y / 100 * innerHeight;
+    if (px > cardRect.left - 30 && px < cardRect.right + 30) continue;
+    if (spots.some(p => Math.hypot(p[0] - px, p[1] - py) < 70)) continue;
+    spots.push([px, py]);
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    s.textContent = '\u2726';
+    s.style.left = x + 'vw';
+    s.style.top = y + 'vh';
+    s.style.animationDelay = (Math.random() * 2.6).toFixed(2) + 's';
+    document.body.appendChild(s);
+    placed++;
+  }
+
+  // ----- confetti burst -----
+  const COLORS = ['#e07a5f', '#c9a227', '#8a9b8a', '#f4a261', '#d98ca6'];
+  function confettiBurst(x, y) {
+    for (let i = 0; i < 36; i++) {
+      const bit = document.createElement('i');
+      bit.className = 'confetti';
+      bit.style.left = x + 'px';
+      bit.style.top = y + 'px';
+      bit.style.background = COLORS[i % COLORS.length];
+      document.body.appendChild(bit);
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 160;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 40 + 140;
+      const spin = 360 + Math.random() * 540;
+      bit.animate(
+        [
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg)`, opacity: 0 }
+        ],
+        { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.15,.6,.4,1)' }
+      ).onfinish = () => bit.remove();
+    }
+  }
+  document.addEventListener('click', (e) => confettiBurst(e.clientX, e.clientY));
+</script>
+</body>
+</html>
